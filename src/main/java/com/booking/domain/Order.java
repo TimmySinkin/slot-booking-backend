@@ -1,0 +1,40 @@
+package com.booking.domain;
+
+import java.time.LocalDateTime;
+import java.util.List;
+
+public class Order {
+    private final Long id;
+    private final Long clientId;
+    private final Long timeSlotId;
+    private final List<OrderItem> items;
+    private final String comment;
+    private OrderStatus status;
+    private final LocalDateTime createdAt;
+
+    public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("Заказ не может быть пустым");
+        }
+        if (comment != null && comment.length() > 200) {
+            throw new IllegalArgumentException("Комментарий не должен превышать 200 символов");
+        }
+        this.id = id;
+        this.clientId = clientId;
+        this.timeSlotId = timeSlotId;
+        this.items = List.copyOf(items);
+        this.comment = comment;
+        this.status = OrderStatus.ACCEPTED;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public int getTotalMainDishesCount() {
+        return items.stream().mapToInt(OrderItem::getQuantity).sum();
+    }
+
+    public Long getId() { return id; }
+    public Long getClientId() { return clientId; }
+    public Long getTimeSlotId() { return timeSlotId; }
+    public List<OrderItem> getItems() { return items; }
+    public OrderStatus getStatus() { return status; }
+}
