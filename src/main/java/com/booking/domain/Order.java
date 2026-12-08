@@ -1,9 +1,12 @@
+
 package com.booking.domain;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
 public class Order {
+
     private final Long id;
     private final Long clientId;
     private final Long timeSlotId;
@@ -13,12 +16,14 @@ public class Order {
     private final LocalDateTime createdAt;
 
     public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment) {
+
         if (items == null || items.isEmpty()) {
             throw new IllegalArgumentException("Заказ не может быть пустым");
         }
         if (comment != null && comment.length() > 200) {
             throw new IllegalArgumentException("Комментарий не должен превышать 200 символов");
         }
+
         this.id = id;
         this.clientId = clientId;
         this.timeSlotId = timeSlotId;
@@ -29,7 +34,17 @@ public class Order {
     }
 
     public int getTotalMainDishesCount() {
-        return items.stream().mapToInt(OrderItem::getQuantity).sum();
+        return items.stream()
+                .mapToInt(OrderItem::getQuantity).sum();
+    }
+
+    public BigDecimal getTotalPrice() {
+        return items.stream()
+                .map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public String getComment() {
+        return comment;
     }
 
     public Long getId() { return id; }

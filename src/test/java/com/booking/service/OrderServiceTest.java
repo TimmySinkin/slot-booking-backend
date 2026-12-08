@@ -1,37 +1,105 @@
 package com.booking.service;
 
-import com.booking.domain.*;
+import com.booking.domain.Order;
+import com.booking.domain.OrderItem;
+import com.booking.domain.OrderStatus;
+import com.booking.domain.TimeSlot;
+import com.booking.repository.InMemoryOrderRepository;
+import com.booking.repository.InMemoryTimeSlotRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class OrderServiceTest {
 
-    @Test
-    void shouldCreateOrderAndDecreaseSlotCapacity() {
-        // given: одна кухня и слот на 5 основных блюд
-        Kitchen kitchen = new Kitchen(1L, "Основная кухня");
-        LocalDateTime start = LocalDateTime.now().plusHours(1);
-        LocalDateTime end = start.plusHours(1);
-        TimeSlot slot = new TimeSlot(10L, kitchen.getId(), start, end, 5);
+    private static final Long KITCHEN_ID = 1L;
+    private static final Long SLOT_ID = 10L;
+    private static final Long CLIENT_ID = 42L;
+    private static final Long ORDER_ID = 100L;
 
-        List<OrderItem> items = List.of(
-                new OrderItem(100L, "Шаурма классическая", 2, new BigDecimal("250.00")),
-                new OrderItem(101L, "Шаурма сырная", 1, new BigDecimal("290.00"))
+    private static final Long CLASSIC_DISH_ID = 200L;
+    private static final Long CHEESE_DISH_ID = 201L;
+
+    private static final int SLOT_CAPACITY = 5;
+
+    private InMemoryOrderRepository orderRepository;
+    private InMemoryTimeSlotRepository timeSlotRepository;
+    private OrderService orderService;
+
+    @BeforeEach
+    void setUp() {
+        orderRepository = new InMemoryOrderRepository();
+        timeSlotRepository = new InMemoryTimeSlotRepository();
+
+        Clock fixedClock = Clock.fixed(Instant.parse("2026-12-08T03:00:00Z"), ZoneId.of("Asia/Tomsk"));
+
+        orderService = new OrderService(timeSlotRepository, orderRepository, fixedClock);
+    }
+
+    @Test
+    void createOrder_withValidSlot_returnsAcceptedAndReservesSeats() {
+        // given
+        createSlot();
+        List<OrderItem> items = createItems();
+
+        // when
+        orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, "Без лука");
+
+        // then
+        TimeSlot updatedSlot = timeSlotRepository.findById(SLOT_ID).orElseThrow();
+
+        Order savedOrder = orderRepository.findById(ORDER_ID).orElseThrow();
+
+        assertEquals(OrderStatus.ACCEPTED, savedOrder.getStatus());
+        assertEquals(SLOT_ID, savedOrder.getTimeSlotId());
+        assertEquals(3, updatedSlot.getReserved());
+        assertEquals(2, updatedSlot.getAvailableCapacity());
+    }
+
+    @Test
+    void createOrder_withItemsAndComment_savesPriceSnapshotAndComment() {
+        // given
+        createSlot();
+        List<OrderItem> items = createItems();
+
+        // when
+        orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, "Без лука");
+
+        // then
+        Order savedOrder = orderRepository.findById(ORDER_ID).orElseThrow();
+
+        assertEquals("Без лука", savedOrder.getComment());
+
+        assertEquals(0, new BigDecimal("790.00").compareTo(savedOrder.getTotalPrice()));
+        assertEquals(
+                0, new BigDecimal("250.00").compareTo(savedOrder.getItems().get(0).getPriceSnapshot()));
+        assertEquals(
+                0, new BigDecimal("290.00").compareTo(savedOrder.getItems().get(1).getPriceSnapshot()));
+    }
+
+    private void createSlot() {
+        TimeSlot slot = new TimeSlot(
+                SLOT_ID,
+                KITCHEN_ID,
+                LocalDateTime.of(2026, 12, 8, 12, 0),
+                LocalDateTime.of(2026, 12, 8, 13, 0),
+                SLOT_CAPACITY
         );
 
-        // when: клиент оформляет заказ из 3 основных блюд
-        Order order = new Order(1000L, 42L, slot.getId(), items, "Без лука");
-        slot.reserve(order.getTotalMainDishesCount());
+        timeSlotRepository.save(slot);
+    }
 
-        // then: заказ в статусе Принят, а в слоте занято 3 из 5 мест
-        assertEquals(OrderStatus.ACCEPTED, order.getStatus());
-        assertEquals(3, slot.getReserved());
-        assertEquals(2, slot.getAvailableCapacity());
+    private List<OrderItem> createItems() {
+        return List.of(
+                new OrderItem(CLASSIC_DISH_ID, "Шаурма классическая", 2, new BigDecimal("250.00")),
+                new OrderItem(CHEESE_DISH_ID, "Шаурма сырная", 1, new BigDecimal("290.00")));
     }
 }
-
