@@ -1,5 +1,8 @@
 package com.booking.domain;
 
+import com.booking.exception.ConflictException;
+import com.booking.exception.ValidationException;
+
 import java.time.LocalDateTime;
 
 public class TimeSlot {
@@ -12,10 +15,10 @@ public class TimeSlot {
 
     public TimeSlot(Long id, Long kitchenId, LocalDateTime startTime, LocalDateTime endTime, int capacity) {
         if (!endTime.isAfter(startTime)) {
-            throw new IllegalArgumentException("Время окончания должно быть позже времени начала");
+            throw new ValidationException("Время окончания должно быть позже времени начала. " + "Время начала: " + startTime + ", время окончания: " + endTime);
         }
         if (capacity <= 0) {
-            throw new IllegalArgumentException("Лимит слота должен быть больше 0");
+            throw new ValidationException("Лимит слота должен быть больше 0. Указанный лимит: " + capacity);
         }
         this.id = id;
         this.kitchenId = kitchenId;
@@ -27,7 +30,8 @@ public class TimeSlot {
 
     public void reserve(int itemsCount) {
         if (reserved + itemsCount > capacity) {
-            throw new IllegalStateException("В слоте недостаточно свободных мест");
+            throw new ConflictException("Недостаточно мест в слоте с id = " + id + ". Запрошено мест: "
+                    + itemsCount + ", доступно мест: " + getAvailableCapacity());
         }
         this.reserved += itemsCount;
     }
@@ -43,4 +47,3 @@ public class TimeSlot {
     public int getCapacity() { return capacity; }
     public int getReserved() { return reserved; }
 }
-

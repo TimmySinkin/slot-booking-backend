@@ -3,6 +3,8 @@ package com.booking.service;
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.TimeSlot;
+import com.booking.exception.ConflictException;
+import com.booking.exception.NotFoundException;
 import com.booking.repository.OrderRepository;
 import com.booking.repository.TimeSlotRepository;
 
@@ -22,28 +24,26 @@ public class OrderService {
         this.clock = clock;
     }
 
-    public Order createOrder(Long orderId, Long clientId, Long timeSlotId, List<OrderItem> items, String comment){
-
-        // 1. Находим слот
-        TimeSlot slot = timeSlotRepository.findById(timeSlotId).orElseThrow(() -> new IllegalArgumentException("Слот не найден"));
-
-        // 2. Проверяем время
+    public Order createOrder(Long orderId, Long clientId, Long timeSlotId, List<OrderItem> items, String comment) {
+        // 1. Получаем текущее время из Clock и сразу валидируем сам заказ (ошибки 400 до 404)
         LocalDateTime now = LocalDateTime.now(clock);
+        Order order = new Order(orderId, clientId, timeSlotId, items, comment, now);
 
+        // 2. Находим слот (ошибка 404, если слота нет)
+        TimeSlot slot = timeSlotRepository.findById(timeSlotId)
+                .orElseThrow(() -> new NotFoundException("Слот с id=" + timeSlotId + " не найден"));
+
+        // 3. Проверяем время слота (ошибка 409, если слот уже начался)
         if (!now.isBefore(slot.getStartTime())) {
-            throw new IllegalStateException("Слот уже начался или прошёл");
+            throw new ConflictException("Слот с id=" + timeSlotId + " уже начался или прошёл. Время начала: " +
+                    slot.getStartTime() + ", текущее время: " + now);
         }
 
-        // 3. Создаём заказ
-        Order order = new Order(orderId, clientId, timeSlotId, items, comment);
-
-        // 4.Резервируем место
+        // 4. Резервируем место в слоте (ошибка 409, если мест не хватает)
         slot.reserve(order.getTotalMainDishesCount());
 
-        // 5. Сохраняем изменения
+        // 5. Сохраняем изменения и возвращаем заказ
         timeSlotRepository.save(slot);
-
-        // 6. Сохраняем и возвращаем заказ
         return orderRepository.save(order);
     }
 }

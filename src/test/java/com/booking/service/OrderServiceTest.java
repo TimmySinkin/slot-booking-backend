@@ -4,6 +4,9 @@ import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.OrderStatus;
 import com.booking.domain.TimeSlot;
+import com.booking.exception.ConflictException;
+import com.booking.exception.NotFoundException;
+import com.booking.exception.ValidationException;
 import com.booking.repository.InMemoryOrderRepository;
 import com.booking.repository.InMemoryTimeSlotRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,9 +19,9 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
-class OrderServiceTest {
+class  OrderServiceTest {
 
     private static final Long KITCHEN_ID = 1L;
     private static final Long SLOT_ID = 10L;
@@ -55,11 +58,12 @@ class OrderServiceTest {
 
         // then
         TimeSlot updatedSlot = timeSlotRepository.findById(SLOT_ID).orElseThrow();
-
         Order savedOrder = orderRepository.findById(ORDER_ID).orElseThrow();
 
         assertEquals(OrderStatus.ACCEPTED, savedOrder.getStatus());
         assertEquals(SLOT_ID, savedOrder.getTimeSlotId());
+        assertEquals(CLIENT_ID, savedOrder.getClientId());
+        assertEquals(LocalDateTime.of(2026, 12, 8, 10, 0), savedOrder.getCreatedAt());
         assertEquals(3, updatedSlot.getReserved());
         assertEquals(2, updatedSlot.getAvailableCapacity());
     }
@@ -77,12 +81,135 @@ class OrderServiceTest {
         Order savedOrder = orderRepository.findById(ORDER_ID).orElseThrow();
 
         assertEquals("Без лука", savedOrder.getComment());
-
         assertEquals(0, new BigDecimal("790.00").compareTo(savedOrder.getTotalPrice()));
-        assertEquals(
-                0, new BigDecimal("250.00").compareTo(savedOrder.getItems().get(0).getPriceSnapshot()));
-        assertEquals(
-                0, new BigDecimal("290.00").compareTo(savedOrder.getItems().get(1).getPriceSnapshot()));
+        assertEquals(0, new BigDecimal("250.00").compareTo(savedOrder.getItems().get(0).getPriceSnapshot()));
+        assertEquals(0, new BigDecimal("290.00").compareTo(savedOrder.getItems().get(1).getPriceSnapshot()));
+    }
+
+    @Test
+    void createOrder_withCommentOf200Chars_savesOrder() {
+        // given
+        createSlot();
+        List<OrderItem> items = createItems();
+        String maxComment = "a".repeat(200);
+
+        // when
+        orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, maxComment);
+
+        // then
+        Order savedOrder = orderRepository.findById(ORDER_ID).orElseThrow();
+        assertEquals(maxComment, savedOrder.getComment());
+    }
+
+    @Test
+    void createOrder_whenOrderTakesExactRemainingCapacity_succeeds() {
+        // given
+        createSlot();
+        List<OrderItem> exactCapacityItems = List.of(
+                new OrderItem(CLASSIC_DISH_ID, "Шаурма классическая", SLOT_CAPACITY, new BigDecimal("250.00"))
+        );
+
+        // when
+        orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, exactCapacityItems, null);
+
+        // then
+        TimeSlot updatedSlot = timeSlotRepository.findById(SLOT_ID).orElseThrow();
+        assertEquals(SLOT_CAPACITY, updatedSlot.getReserved());
+        assertEquals(0, updatedSlot.getAvailableCapacity());
+    }
+
+    @Test
+    void createOrder_whenItemsEmpty_throwsValidationExceptionAndDoesNotSaveOrder() {
+        // given
+        createSlot();
+        List<OrderItem> emptyItems = List.of();
+
+        // when + then
+        assertThrows(ValidationException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, emptyItems, "Без лука"));
+
+        assertSlotAndOrderUnchanged();
+    }
+
+    @Test
+    void createOrder_whenItemQuantityIsZero_throwsValidationExceptionAndDoesNotSaveOrder() {
+        // given
+        createSlot();
+
+        // when + then
+        assertThrows(ValidationException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID,
+                        List.of(new OrderItem(CLASSIC_DISH_ID, "Шаурма классическая", 0, new BigDecimal("250.00"))),
+                        "Без лука"));
+
+        assertSlotAndOrderUnchanged();
+    }
+
+    @Test
+    void createOrder_whenCommentTooLong_throwsValidationExceptionAndDoesNotSaveOrder() {
+        // given
+        createSlot();
+        List<OrderItem> items = createItems();
+        String longComment = "a".repeat(201);
+
+        // when + then
+        assertThrows(ValidationException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, longComment));
+
+        assertSlotAndOrderUnchanged();
+    }
+
+    @Test
+    void createOrder_whenSlotNotFound_throwsNotFoundExceptionAndDoesNotSaveOrder() {
+        // given
+        List<OrderItem> items = createItems();
+
+        // when + then
+        assertThrows(NotFoundException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, "Без лука"));
+
+        assertTrue(orderRepository.findById(ORDER_ID).isEmpty());
+    }
+
+    @Test
+    void createOrder_whenSlotCapacityExceeded_throwsConflictExceptionAndDoesNotSaveOrder() {
+        // given
+        createSlot();
+        List<OrderItem> tooManyItems = List.of(
+                new OrderItem(CLASSIC_DISH_ID, "Шаурма классическая", 6, new BigDecimal("250.00"))
+        );
+
+        // when + then
+        assertThrows(ConflictException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, tooManyItems, "Без лука"));
+
+        assertSlotAndOrderUnchanged();
+    }
+
+    @Test
+    void createOrder_whenSlotAlreadyStarted_throwsConflictExceptionAndDoesNotSaveOrder() {
+        // given
+        TimeSlot startedSlot = new TimeSlot(
+                SLOT_ID,
+                KITCHEN_ID,
+                LocalDateTime.of(2026, 12, 8, 10, 0),
+                LocalDateTime.of(2026, 12, 8, 11, 0),
+                SLOT_CAPACITY
+        );
+        timeSlotRepository.save(startedSlot);
+        List<OrderItem> items = createItems();
+
+        // when + then
+        assertThrows(ConflictException.class,
+                () -> orderService.createOrder(ORDER_ID, CLIENT_ID, SLOT_ID, items, "Без лука"));
+
+        assertSlotAndOrderUnchanged();
+    }
+
+    private void assertSlotAndOrderUnchanged() {
+        TimeSlot unchangedSlot = timeSlotRepository.findById(SLOT_ID).orElseThrow();
+        assertEquals(0, unchangedSlot.getReserved());
+        assertTrue(orderRepository.findById(ORDER_ID).isEmpty());
     }
 
     private void createSlot() {
@@ -93,13 +220,13 @@ class OrderServiceTest {
                 LocalDateTime.of(2026, 12, 8, 13, 0),
                 SLOT_CAPACITY
         );
-
         timeSlotRepository.save(slot);
     }
 
     private List<OrderItem> createItems() {
         return List.of(
                 new OrderItem(CLASSIC_DISH_ID, "Шаурма классическая", 2, new BigDecimal("250.00")),
-                new OrderItem(CHEESE_DISH_ID, "Шаурма сырная", 1, new BigDecimal("290.00")));
+                new OrderItem(CHEESE_DISH_ID, "Шаурма сырная", 1, new BigDecimal("290.00"))
+        );
     }
 }

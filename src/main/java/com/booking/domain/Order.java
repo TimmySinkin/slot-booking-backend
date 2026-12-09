@@ -1,5 +1,6 @@
-
 package com.booking.domain;
+
+import com.booking.exception.ValidationException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -15,13 +16,16 @@ public class Order {
     private OrderStatus status;
     private final LocalDateTime createdAt;
 
-    public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment) {
-
+    public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment, LocalDateTime createdAt) {
         if (items == null || items.isEmpty()) {
-            throw new IllegalArgumentException("Заказ не может быть пустым");
+            throw new ValidationException("Заказ не может быть пустым: " + (items == null ? "null" : "пустой список"));
         }
         if (comment != null && comment.length() > 200) {
-            throw new IllegalArgumentException("Комментарий не должен превышать 200 символов");
+            throw new ValidationException("Комментарий не должен превышать 200 символов. " +
+                    "Передано символов: " + comment.length());
+        }
+        if (createdAt == null) {
+            throw new ValidationException("Время создания заказа не может быть null");
         }
 
         this.id = id;
@@ -30,26 +34,26 @@ public class Order {
         this.items = List.copyOf(items);
         this.comment = comment;
         this.status = OrderStatus.ACCEPTED;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
     }
 
     public int getTotalMainDishesCount() {
         return items.stream()
-                .mapToInt(OrderItem::getQuantity).sum();
+                .mapToInt(OrderItem::getQuantity)
+                .sum();
     }
 
     public BigDecimal getTotalPrice() {
         return items.stream()
-                .map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+                .map(OrderItem::getTotalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public String getComment() {
-        return comment;
-    }
-
+    public String getComment() { return comment; }
     public Long getId() { return id; }
     public Long getClientId() { return clientId; }
     public Long getTimeSlotId() { return timeSlotId; }
     public List<OrderItem> getItems() { return items; }
     public OrderStatus getStatus() { return status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

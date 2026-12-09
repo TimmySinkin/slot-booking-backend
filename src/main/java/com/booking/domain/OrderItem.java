@@ -1,5 +1,7 @@
 package com.booking.domain;
 
+import com.booking.exception.ValidationException;
+
 import java.math.BigDecimal;
 
 public class OrderItem {
@@ -11,11 +13,11 @@ public class OrderItem {
 
     public OrderItem(Long dishId, String dishName, int quantity, BigDecimal priceSnapshot) {
         if (quantity <= 0) {
-            throw new IllegalArgumentException("Количество должно быть больше 0");
+            throw new ValidationException("Количество должно быть больше 0");
         }
         if (priceSnapshot == null ||
                 priceSnapshot.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("Цена не может быть null или отрицательной");
+            throw new ValidationException("Цена не может быть null или отрицательной");
         }
 
         this.dishId = dishId;
