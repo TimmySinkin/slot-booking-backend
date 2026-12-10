@@ -3,10 +3,10 @@ package com.booking.service;
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.TimeSlot;
-import com.booking.exception.ConflictException;
-import com.booking.exception.NotFoundException;
-import com.booking.repository.OrderRepository;
-import com.booking.repository.TimeSlotRepository;
+import com.booking.domain.exception.ConflictException;
+import com.booking.domain.exception.NotFoundException;
+import com.booking.domain.repository.OrderRepository;
+import com.booking.domain.repository.TimeSlotRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;

@@ -1,7 +1,7 @@
 package com.booking.domain;
 
-import com.booking.exception.ConflictException;
-import com.booking.exception.ValidationException;
+import com.booking.domain.exception.ConflictException;
+import com.booking.domain.exception.ValidationException;
 
 import java.time.LocalDateTime;
 

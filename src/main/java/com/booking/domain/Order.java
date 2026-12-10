@@ -1,6 +1,6 @@
 package com.booking.domain;
 
-import com.booking.exception.ValidationException;
+import com.booking.domain.exception.ValidationException;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;

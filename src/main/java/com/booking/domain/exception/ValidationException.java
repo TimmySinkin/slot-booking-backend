@@ -1,4 +1,4 @@
-package com.booking.exception;
+package com.booking.domain.exception;
 
 public class ValidationException extends RuntimeException {
     public ValidationException(String message){

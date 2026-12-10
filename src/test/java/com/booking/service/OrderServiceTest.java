@@ -4,11 +4,11 @@ import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.OrderStatus;
 import com.booking.domain.TimeSlot;
-import com.booking.exception.ConflictException;
-import com.booking.exception.NotFoundException;
-import com.booking.exception.ValidationException;
-import com.booking.repository.InMemoryOrderRepository;
-import com.booking.repository.InMemoryTimeSlotRepository;
+import com.booking.domain.exception.ConflictException;
+import com.booking.domain.exception.NotFoundException;
+import com.booking.domain.exception.ValidationException;
+import com.booking.infrastructure.InMemoryOrderRepository;
+import com.booking.infrastructure.InMemoryTimeSlotRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 

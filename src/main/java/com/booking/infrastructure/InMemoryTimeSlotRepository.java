@@ -1,12 +1,13 @@
-package com.booking.repository;
+package com.booking.infrastructure;
 
 import com.booking.domain.TimeSlot;
+import com.booking.domain.repository.TimeSlotRepository;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-public class InMemoryTimeSlotRepository implements TimeSlotRepository{
+public class InMemoryTimeSlotRepository implements TimeSlotRepository {
     private final Map<Long, TimeSlot> slots = new HashMap<>();
 
     @Override

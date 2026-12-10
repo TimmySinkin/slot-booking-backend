@@ -1,4 +1,4 @@
-package com.booking.exception;
+package com.booking.domain.exception;
 
 public class ConflictException extends RuntimeException {
     public ConflictException(String message){

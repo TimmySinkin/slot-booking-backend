@@ -1,4 +1,4 @@
-package com.booking.repository;
+package com.booking.domain.repository;
 
 import com.booking.domain.Order;
 
