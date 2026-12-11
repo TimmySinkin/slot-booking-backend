@@ -10,6 +10,7 @@ import com.booking.domain.repository.TimeSlotRepository;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 
@@ -17,6 +18,7 @@ public class OrderService {
     private final TimeSlotRepository timeSlotRepository;
     private final OrderRepository orderRepository;
     private final Clock clock;
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     public OrderService(TimeSlotRepository timeSlotRepository, OrderRepository orderRepository, Clock clock) {
         this.timeSlotRepository = timeSlotRepository;
@@ -35,8 +37,10 @@ public class OrderService {
 
         // 3. Проверяем время слота (ошибка 409, если слот уже начался)
         if (!now.isBefore(slot.getStartTime())) {
-            throw new ConflictException("Слот с id=" + timeSlotId + " уже начался или прошёл. Время начала: " +
-                    slot.getStartTime() + ", текущее время: " + now);
+            throw new ConflictException("Слот с id = " + timeSlotId + " уже начался или прошёл. Время начала: " +
+                    slot.getStartTime().format(DATE_TIME_FORMATTER) +
+                    ", текущее время: " + now.format(DATE_TIME_FORMATTER)
+            );
         }
 
         // 4. Резервируем место в слоте (ошибка 409, если мест не хватает)

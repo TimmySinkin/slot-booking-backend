@@ -13,6 +13,7 @@ import com.booking.service.OrderService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class DemoApp {
@@ -47,7 +48,7 @@ public class DemoApp {
         System.out.println("ID заказа: " + order.getId());
         System.out.println("Статус заказа: " + order.getStatus());
         System.out.println("Итоговая сумма: " + order.getTotalPrice());
-        System.out.println("Время создания: " + order.getCreatedAt());
+        System.out.println("Время создания: " + order.getCreatedAt().format(DATE_TIME_FORMATTER));
 
         TimeSlot savedSlot = timeSlotRepository.findById(1L).orElseThrow();
 
@@ -107,4 +108,6 @@ public class DemoApp {
     private static void printHeader(String title) {
         System.out.println("\n=== " + title + " ===");
     }
+
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 }
