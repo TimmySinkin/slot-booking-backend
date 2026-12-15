@@ -1,32 +1,52 @@
 package com.booking.service;
 
+import com.booking.domain.Kitchen;
+import com.booking.domain.TimeSlot;
 import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
+import com.booking.domain.repository.KitchenRepository;
+import com.booking.domain.repository.TimeSlotRepository;
 
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 public class TimeSlotService {
 
-    /**
-     * Возвращает список доступных для бронирования слотов кухни на указанную календарную дату.
-     * <p>
-     * Правила отбора и сортировки:
-     * <ul>
-     *   <li>Календарный день {@code [00:00, 00:00 след. дня)} определяется в часовом поясе кухни ({@code Kitchen.timeZone}).</li>
-     *   <li>Слот относится к дню по своему времени начала ({@code startTime}), включая слоты через полночь.</li>
-     *   <li>В выдачу попадают только ещё не начавшиеся слоты ({@code startTime > now}) со свободными местами ({@code availableCapacity > 0}).</li>
-     *   <li>Результат отсортирован по возрастанию {@code startTime}, а время в {@link AvailableSlotView} приведено к смещению кухни.</li>
-     *   <li>Если свободных слотов нет (включая прошедшие даты), возвращается пустой список.</li>
-     * </ul>
-     *
-     * @param kitchenId идентификатор кухни
-     * @param date      календарная дата в часовом поясе кухни
-     * @return неизменяемый список доступных слотов, отсортированный по времени начала
-     * @throws ValidationException если {@code kitchenId} или {@code date} равны {@code null} (HTTP 400)
-     * @throws NotFoundException   если кухня с указанным {@code kitchenId} не найдена (HTTP 404)
-     */
+    private final KitchenRepository kitchenRepository;
+    private final TimeSlotRepository timeSlotRepository;
+    private final Clock clock;
+
+    public TimeSlotService(KitchenRepository kitchenRepository, TimeSlotRepository timeSlotRepository, Clock clock) {
+        this.kitchenRepository = kitchenRepository;
+        this.timeSlotRepository = timeSlotRepository;
+        this.clock = clock;
+    }
+
     public List<AvailableSlotView> findAvailableSlots(Long kitchenId, LocalDate date) {
-        throw new UnsupportedOperationException("Not implemented yet");
+
+        // 1. Проверяем входные данные
+        if (kitchenId == null || date == null) {
+            throw new ValidationException("Идентификатор кухни и дата не могут быть null");
+        }
+
+        // 2. Находим кухню
+        Kitchen kitchen = kitchenRepository.findById(kitchenId).orElseThrow(() -> new NotFoundException(
+                "Кухня с id = " + kitchenId + " не найдена"));
+
+        // 3. Получаем текущее время
+        Instant now = Instant.now(clock);
+
+        // 4. Получаем слоты кухни, фильтруем, сортируем и преобразуем
+        return timeSlotRepository.findByKitchenId(kitchenId).stream()
+                .filter(slot -> slot.getStartTime().toLocalDate().equals(date))
+                .filter(slot -> slot.getStartTime().atZone(kitchen.getTimeZone())
+                        .toInstant().isAfter(now)).filter(slot -> slot.getAvailableCapacity() > 0)
+                .sorted(Comparator.comparing(TimeSlot::getStartTime)).map(slot -> new AvailableSlotView(
+                        slot.getId(), slot.getStartTime().atZone(kitchen.getTimeZone())
+                                .toOffsetDateTime(), slot.getEndTime().atZone(kitchen.getTimeZone())
+                                .toOffsetDateTime(), slot.getAvailableCapacity())).toList();
     }
 }
