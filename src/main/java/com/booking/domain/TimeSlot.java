@@ -28,6 +28,13 @@ public class TimeSlot {
         this.reserved = 0;
     }
 
+    public boolean overlaps(TimeSlot other) {
+        if (other == null) {
+            throw new ValidationException("Другой временной слот не может быть null");
+        }
+        return startTime.isBefore(other.endTime) && other.startTime.isBefore(endTime);
+    }
+
     public void reserve(int itemsCount) {
         if (reserved + itemsCount > capacity) {
             throw new ConflictException("Недостаточно мест в слоте с id = " + id + ". Запрошено мест: "
