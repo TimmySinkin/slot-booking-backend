@@ -3,7 +3,7 @@ package com.booking.domain;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -16,7 +16,7 @@ public class OrderTest {
         OrderItem initialItem = new OrderItem(1L, "Бургер", 1, new BigDecimal("300"));
         List<OrderItem> originalItems = new ArrayList<>();
         originalItems.add(initialItem);
-        LocalDateTime createdAt = LocalDateTime.of(2026,12,17,12,0);
+        Instant createdAt = Instant.parse("2026-12-08T00:00:00Z");
         Order order = new Order(1L, 10L, 20L, originalItems, "Без лука", createdAt);
 
 
@@ -31,7 +31,7 @@ public class OrderTest {
     void getItems_whenAddingItem_throwsUnsupportedOperationException() {
         OrderItem initialItem = new OrderItem(1L,"Бургер", 1, new BigDecimal("300"));
         Order order = new Order(1L,10L,20L,List.of(initialItem), "Без лука",
-                LocalDateTime.of(2026,12,17,12,0));
+                Instant.parse("2026-12-17T05:00:00Z"));
 
         assertThrows(UnsupportedOperationException.class, () -> order.getItems().add(initialItem));
     }

@@ -1,11 +1,13 @@
 package com.booking;
 
+import com.booking.domain.Kitchen;
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.TimeSlot;
 import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
+import com.booking.infrastructure.InMemoryKitchenRepository;
 import com.booking.infrastructure.InMemoryOrderRepository;
 import com.booking.infrastructure.InMemoryTimeSlotRepository;
 import com.booking.service.OrderService;
@@ -13,6 +15,7 @@ import com.booking.service.OrderService;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -21,13 +24,17 @@ public class DemoApp {
     public static void main(String[] args) {
 
         // 1. Создаём часы и репозитории
-        Clock clock = Clock.systemDefaultZone();
+        Clock clock = Clock.systemUTC();
         InMemoryTimeSlotRepository timeSlotRepository = new InMemoryTimeSlotRepository();
         InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
-        OrderService orderService = new OrderService(timeSlotRepository, orderRepository, clock);
+        InMemoryKitchenRepository kitchenRepository = new InMemoryKitchenRepository();
+
+        Kitchen kitchen = new Kitchen(1L, "Шаурма №1", ZoneId.of("Asia/Tomsk"));
+        kitchenRepository.save(kitchen);
+        OrderService orderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository, clock);
 
         // 2. Создаём временные слоты
-        LocalDateTime now = LocalDateTime.now(clock);
+        LocalDateTime now = LocalDateTime.now(clock.withZone(kitchen.getTimeZone()));
 
         TimeSlot futureSlot = new TimeSlot(1L, 1L, now.plusMinutes(30), now.plusMinutes(90), 3);
         TimeSlot startedSlot = new TimeSlot(2L, 1L, now.minusMinutes(10), now.plusMinutes(50), 3);
@@ -48,7 +55,8 @@ public class DemoApp {
         System.out.println("ID заказа: " + order.getId());
         System.out.println("Статус заказа: " + order.getStatus());
         System.out.println("Итоговая сумма: " + order.getTotalPrice());
-        System.out.println("Время создания: " + order.getCreatedAt().format(DATE_TIME_FORMATTER));
+        System.out.println("Время создания: " + order.getCreatedAt()
+                .atZone(kitchen.getTimeZone()).format(DATE_TIME_FORMATTER));
 
         TimeSlot savedSlot = timeSlotRepository.findById(1L).orElseThrow();
 

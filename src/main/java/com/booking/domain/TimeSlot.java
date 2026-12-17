@@ -3,29 +3,39 @@ package com.booking.domain;
 import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.ValidationException;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 public class TimeSlot {
     private final Long id;
     private final Long kitchenId;
     private final LocalDateTime startTime;
     private final LocalDateTime endTime;
-    private int capacity;
+    private final int capacity;
     private int reserved;
 
     public TimeSlot(Long id, Long kitchenId, LocalDateTime startTime, LocalDateTime endTime, int capacity) {
+        if (startTime == null || endTime == null) {
+            throw new ValidationException("Время начала и окончания слота не могут быть null");
+        }
         if (!endTime.isAfter(startTime)) {
             throw new ValidationException("Время окончания должно быть позже времени начала. " + "Время начала: " + startTime + ", время окончания: " + endTime);
         }
         if (capacity <= 0) {
             throw new ValidationException("Лимит слота должен быть больше 0. Указанный лимит: " + capacity);
         }
+
         this.id = id;
         this.kitchenId = kitchenId;
         this.startTime = startTime;
         this.endTime = endTime;
         this.capacity = capacity;
         this.reserved = 0;
+    }
+
+    public boolean hasStarted(ZoneId timeZone, Instant now) {
+        return !startTime.atZone(timeZone).toInstant().isAfter(now);
     }
 
     public boolean overlaps(TimeSlot other) {

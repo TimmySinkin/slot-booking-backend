@@ -210,10 +210,10 @@ class TimeSlotServiceTest {
     }
 
     @Test
-    void  findAvailableSlots_whenRequestedIsInThePast_returnsEmptyList() {
+    void findAvailableSlots_whenRequestedIsInThePast_returnsEmptyList() {
         // given
         kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", TOMSK_ZONE));
-        saveSlot(1L, atDay(14,10,0), atDay(14,11,0));
+        saveSlot(1L, atDay(14, 10, 0), atDay(14, 11, 0));
 
         // when
         List<AvailableSlotView> result = timeSlotService.findAvailableSlots(KITCHEN_ID, DATE.minusDays(1));
@@ -223,20 +223,20 @@ class TimeSlotServiceTest {
     }
 
     @Test
-    void findAvailableSlots_whenKitchenUsesAnotherTimeZone_returnsSlotsWithKitchenOffset(){
+    void findAvailableSlots_whenKitchenUsesAnotherTimeZone_returnsSlotsWithKitchenOffset() {
         // given
         ZoneId moscowZone = ZoneId.of("Europe/Moscow");
         kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", moscowZone));
-        saveSlot(1L, atDay(15,1,0), atDay(15,2,0));
-        saveSlot(2L, atDay(15,10,0), atDay(15,11,0));
-        saveSlot(3L, atDay(15,22,0), atDay(15,23,0));
-        TimeSlotService service = createService(atDay(15,4,30));
+        saveSlot(1L, atDay(15, 1, 0), atDay(15, 2, 0));
+        saveSlot(2L, atDay(15, 10, 0), atDay(15, 11, 0));
+        saveSlot(3L, atDay(15, 22, 0), atDay(15, 23, 0));
+        TimeSlotService service = createService(atDay(15, 4, 30));
 
         // when
         List<AvailableSlotView> result = service.findAvailableSlots(KITCHEN_ID, DATE);
 
         // then
-        assertEquals(List.of(1L,2L,3L), result.stream().map(AvailableSlotView::id).toList());
+        assertEquals(List.of(1L, 2L, 3L), result.stream().map(AvailableSlotView::id).toList());
         assertAll(() -> assertEquals(OffsetDateTime.parse("2026-12-15T01:00:00+03:00"),
                         result.get(0).startTime()),
                 () -> assertEquals(OffsetDateTime.parse("2026-12-15T10:00:00+03:00"),

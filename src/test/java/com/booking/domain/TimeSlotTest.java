@@ -8,7 +8,9 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -143,6 +145,52 @@ public class TimeSlotTest {
 
         assertEquals(5,slot.getAvailableCapacity());
     }
+
+    @Test
+    void hasStarted_whenStartTimeIsBeforeNow_returnsTrue() {
+        TimeSlot slot = new TimeSlot(1L, 1L,
+                LocalDateTime.of(2026,12,8,9,59),
+                LocalDateTime.of(2026,12,8,11,0), 3);
+
+        Instant now = Instant.parse("2026-12-08T03:00:00Z");
+
+        assertTrue(slot.hasStarted(ZoneId.of("Asia/Tomsk"), now));
+    }
+
+    @Test
+    void hasStarted_whenStartTimeEqualsNow_returnsTrue() {
+        TimeSlot slot =  new TimeSlot(1L,1L,
+                LocalDateTime.of(2026,12,8,10,0),
+                LocalDateTime.of(2026,12,8,11,0), 3);
+
+        Instant now = Instant.parse("2026-12-08T03:00:00Z");
+
+        assertTrue(slot.hasStarted(ZoneId.of("Asia/Tomsk"), now));
+    }
+
+    @Test
+    void hasStarted_whenStartTimeIsAfterNow_returnsFalse() {
+        TimeSlot slot =  new TimeSlot(1L,1L,
+                LocalDateTime.of(2026,12,8,10,1),
+                LocalDateTime.of(2026,12,8,11,0), 3);
+
+        Instant now = Instant.parse("2026-12-08T03:00:00Z");
+
+        assertFalse(slot.hasStarted(ZoneId.of("Asia/Tomsk"), now));
+    }
+
+    @Test
+    void hasStarted_whenKitchenUsesDifferentTimeZone_usesKitchenZone() {
+        TimeSlot slot = new TimeSlot(1L,1L,
+                LocalDateTime.of(2026,12,8,6,0),
+                LocalDateTime.of(2026,12,8,7,0), 3);
+
+        Instant now = Instant.parse("2026-12-08T00:00:00Z");
+
+        assertFalse(slot.hasStarted(ZoneId.of("Europe/Moscow"), now));
+    }
+
+
 
     private TimeSlot createTimeSlot(int capacity) {
         return  new TimeSlot(1L,10L, LocalDateTime.of(2026, 12,17,12,0),

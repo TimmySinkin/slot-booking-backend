@@ -3,7 +3,7 @@ package com.booking.domain;
 import com.booking.domain.exception.ValidationException;
 
 import java.math.BigDecimal;
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.List;
 
 public class Order {
@@ -14,9 +14,9 @@ public class Order {
     private final List<OrderItem> items;
     private final String comment;
     private OrderStatus status;
-    private final LocalDateTime createdAt;
+    private final Instant createdAt;
 
-    public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment, LocalDateTime createdAt) {
+    public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment, Instant createdAt) {
         if (items == null || items.isEmpty()) {
             throw new ValidationException("Заказ не может быть пустым: " + (items == null ? "null" : "пустой список"));
         }
@@ -38,15 +38,11 @@ public class Order {
     }
 
     public int getTotalMainDishesCount() {
-        return items.stream()
-                .mapToInt(OrderItem::quantity)
-                .sum();
+        return items.stream().mapToInt(OrderItem::quantity).sum();
     }
 
     public BigDecimal getTotalPrice() {
-        return items.stream()
-                .map(OrderItem::getTotalPrice)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        return items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
     public String getComment() { return comment; }
@@ -55,5 +51,5 @@ public class Order {
     public Long getTimeSlotId() { return timeSlotId; }
     public List<OrderItem> getItems() { return items; }
     public OrderStatus getStatus() { return status; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
+    public Instant getCreatedAt() { return createdAt; }
 }

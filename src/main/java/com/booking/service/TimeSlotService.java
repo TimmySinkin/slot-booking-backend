@@ -42,8 +42,8 @@ public class TimeSlotService {
         // 4. Получаем слоты кухни, фильтруем, сортируем и преобразуем
         return timeSlotRepository.findByKitchenId(kitchenId).stream()
                 .filter(slot -> slot.getStartTime().toLocalDate().equals(date))
-                .filter(slot -> slot.getStartTime().atZone(kitchen.getTimeZone())
-                        .toInstant().isAfter(now)).filter(slot -> slot.getAvailableCapacity() > 0)
+                .filter(slot -> !slot.hasStarted(kitchen.getTimeZone(), now))
+                .filter(slot -> slot.getAvailableCapacity() > 0)
                 .sorted(Comparator.comparing(TimeSlot::getStartTime)).map(slot -> new AvailableSlotView(
                         slot.getId(), slot.getStartTime().atZone(kitchen.getTimeZone())
                                 .toOffsetDateTime(), slot.getEndTime().atZone(kitchen.getTimeZone())

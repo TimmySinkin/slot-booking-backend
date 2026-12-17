@@ -1,5 +1,6 @@
 package com.booking.service;
 
+import com.booking.domain.Kitchen;
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.domain.OrderStatus;
@@ -7,6 +8,7 @@ import com.booking.domain.TimeSlot;
 import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
+import com.booking.infrastructure.InMemoryKitchenRepository;
 import com.booking.infrastructure.InMemoryOrderRepository;
 import com.booking.infrastructure.InMemoryTimeSlotRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,16 +37,20 @@ class  OrderServiceTest {
 
     private InMemoryOrderRepository orderRepository;
     private InMemoryTimeSlotRepository timeSlotRepository;
+    private InMemoryKitchenRepository kitchenRepository;
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
         orderRepository = new InMemoryOrderRepository();
         timeSlotRepository = new InMemoryTimeSlotRepository();
+        kitchenRepository = new InMemoryKitchenRepository();
 
         Clock fixedClock = Clock.fixed(Instant.parse("2026-12-08T03:00:00Z"), ZoneId.of("Asia/Tomsk"));
 
-        orderService = new OrderService(timeSlotRepository, orderRepository, fixedClock);
+        kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", ZoneId.of("Asia/Tomsk")));
+
+        orderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository, fixedClock);
     }
 
     @Test
@@ -63,7 +69,7 @@ class  OrderServiceTest {
         assertEquals(OrderStatus.ACCEPTED, savedOrder.getStatus());
         assertEquals(SLOT_ID, savedOrder.getTimeSlotId());
         assertEquals(CLIENT_ID, savedOrder.getClientId());
-        assertEquals(LocalDateTime.of(2026, 12, 8, 10, 0), savedOrder.getCreatedAt());
+        assertEquals(Instant.parse("2026-12-08T03:00:00Z"), savedOrder.getCreatedAt());
         assertEquals(3, updatedSlot.getReserved());
         assertEquals(2, updatedSlot.getAvailableCapacity());
     }
