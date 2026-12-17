@@ -19,6 +19,9 @@ public class TimeSlot {
         if (startTime == null || endTime == null) {
             throw new ValidationException("Время начала и окончания слота не могут быть null");
         }
+        if (kitchenId == null) {
+            throw new ValidationException("Идентификатор кухни не может быть null");
+        }
         if (!endTime.isAfter(startTime)) {
             throw new ValidationException("Время окончания должно быть позже времени начала. " + "Время начала: " + startTime + ", время окончания: " + endTime);
         }
@@ -35,6 +38,12 @@ public class TimeSlot {
     }
 
     public boolean hasStarted(ZoneId timeZone, Instant now) {
+        if (timeZone == null) {
+            throw new ValidationException("Часовой пояс не может быть null");
+        }
+        if (now == null) {
+            throw new ValidationException("Текущее время не может быть null");
+        }
         return !startTime.atZone(timeZone).toInstant().isAfter(now);
     }
 
@@ -61,10 +70,27 @@ public class TimeSlot {
         return capacity - reserved;
     }
 
-    public Long getId() { return id; }
-    public Long getKitchenId() { return kitchenId; }
-    public LocalDateTime getStartTime() { return startTime; }
-    public LocalDateTime getEndTime() { return endTime; }
-    public int getCapacity() { return capacity; }
-    public int getReserved() { return reserved; }
+    public Long getId() {
+        return id;
+    }
+
+    public Long getKitchenId() {
+        return kitchenId;
+    }
+
+    public LocalDateTime getStartTime() {
+        return startTime;
+    }
+
+    public LocalDateTime getEndTime() {
+        return endTime;
+    }
+
+    public int getCapacity() {
+        return capacity;
+    }
+
+    public int getReserved() {
+        return reserved;
+    }
 }

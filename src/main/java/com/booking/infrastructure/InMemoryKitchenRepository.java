@@ -8,7 +8,7 @@ import java.util.Map;
 import java.util.Optional;
 
 public class InMemoryKitchenRepository implements KitchenRepository {
-   private final Map<Long, Kitchen> kitchens = new HashMap<Long, Kitchen>();
+    private final Map<Long, Kitchen> kitchens = new HashMap<Long, Kitchen>();
 
     @Override
     public Kitchen save(Kitchen kitchen) {

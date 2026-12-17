@@ -20,6 +20,12 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class DemoApp {
+    private static void printHeader(String title) {
+        System.out.println("\n=== " + title + " ===");
+    }
+
+    private static final DateTimeFormatter DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     public static void main(String[] args) {
 
@@ -65,22 +71,22 @@ public class DemoApp {
 
         // Сценарий 2: недостаточно мест
         runNegativeScenario("Сценарий 2: отказ из-за нехватки мест", () -> orderService.createOrder(
-                2L, 101L, 1L, items, "Ещё две шаурмы"),
+                        2L, 101L, 1L, items, "Ещё две шаурмы"),
                 ConflictException.class);
 
         // Сценарий 3: слот уже начался
         runNegativeScenario("Сценарий 3: слот уже начался", () -> orderService.createOrder(
-                3L, 102L, 2L, items, "Заказ после начала слота"),
+                        3L, 102L, 2L, items, "Заказ после начала слота"),
                 ConflictException.class);
 
         // Сценарий 4: пустой заказ
         runNegativeScenario("Сценарий 4: попытка создать пустой заказ", () -> orderService.createOrder(
-                4L, 103L, 1L, List.of(), "Пустой заказ"),
+                        4L, 103L, 1L, List.of(), "Пустой заказ"),
                 ValidationException.class);
 
         // Сценарий 5: слот не найден
         runNegativeScenario("Сценарий 5: слот не найден", () -> orderService.createOrder(
-                5L, 104L, 999L, items, "Заказ на несуществующий слот"),
+                        5L, 104L, 999L, items, "Заказ на несуществующий слот"),
                 NotFoundException.class);
     }
 
@@ -98,24 +104,18 @@ public class DemoApp {
             System.out.println("ОШИБКА: заказ неожиданно принят!");
 
         } catch (RuntimeException e) {
-                if (expectedException.isInstance(e)) {
-                    System.out.println("Заказ отклонён!");
-                    System.out.println("Причина: " + e.getMessage());
-                } else {
-                    System.out.println(
-                            "ОШИБКА: ожидалось " +
-                                    expectedException.getSimpleName() +
-                                    ", пришло " +
-                                    e.getClass().getSimpleName()
-                    );
-                    System.out.println("Причина: " + e.getMessage());
-                }
+            if (expectedException.isInstance(e)) {
+                System.out.println("Заказ отклонён!");
+                System.out.println("Причина: " + e.getMessage());
+            } else {
+                System.out.println(
+                        "ОШИБКА: ожидалось " +
+                                expectedException.getSimpleName() +
+                                ", пришло " +
+                                e.getClass().getSimpleName()
+                );
+                System.out.println("Причина: " + e.getMessage());
             }
+        }
     }
-
-    private static void printHeader(String title) {
-        System.out.println("\n=== " + title + " ===");
-    }
-
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 }

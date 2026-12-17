@@ -12,17 +12,16 @@ import com.booking.domain.repository.TimeSlotRepository;
 
 import java.time.Clock;
 import java.time.Instant;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 
 public class OrderService {
+    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
     private final KitchenRepository kitchenRepository;
     private final TimeSlotRepository timeSlotRepository;
     private final OrderRepository orderRepository;
     private final Clock clock;
-    private static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
     public OrderService(KitchenRepository kitchenRepository, TimeSlotRepository timeSlotRepository, OrderRepository orderRepository, Clock clock) {
         this.kitchenRepository = kitchenRepository;
@@ -41,7 +40,7 @@ public class OrderService {
         TimeSlot slot = timeSlotRepository.findById(timeSlotId)
                 .orElseThrow(() -> new NotFoundException("Слот с id=" + timeSlotId + " не найден"));
 
-        // 3.Находим кухню
+        // 3. Находим кухню
         Kitchen kitchen = kitchenRepository.findById(slot.getKitchenId())
                 .orElseThrow(() -> new NotFoundException("Кухня с id = " + slot.getKitchenId() + " не найдена"));
 

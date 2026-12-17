@@ -10,8 +10,10 @@ import com.booking.domain.repository.TimeSlotRepository;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
+
 
 public class TimeSlotService {
 
@@ -40,13 +42,23 @@ public class TimeSlotService {
         Instant now = Instant.now(clock);
 
         // 4. Получаем слоты кухни, фильтруем, сортируем и преобразуем
+        ZoneId zone = kitchen.getTimeZone();
+
         return timeSlotRepository.findByKitchenId(kitchenId).stream()
                 .filter(slot -> slot.getStartTime().toLocalDate().equals(date))
-                .filter(slot -> !slot.hasStarted(kitchen.getTimeZone(), now))
+                .filter(slot -> !slot.hasStarted(zone, now))
                 .filter(slot -> slot.getAvailableCapacity() > 0)
-                .sorted(Comparator.comparing(TimeSlot::getStartTime)).map(slot -> new AvailableSlotView(
-                        slot.getId(), slot.getStartTime().atZone(kitchen.getTimeZone())
-                                .toOffsetDateTime(), slot.getEndTime().atZone(kitchen.getTimeZone())
-                                .toOffsetDateTime(), slot.getAvailableCapacity())).toList();
+                .sorted(Comparator.comparing(TimeSlot::getStartTime))
+                .map(slot -> toView(slot, zone))
+                .toList();
+    }
+
+    private AvailableSlotView toView(TimeSlot slot, ZoneId zone) {
+        return new AvailableSlotView(
+                slot.getId(),
+                slot.getStartTime().atZone(zone).toOffsetDateTime(),
+                slot.getEndTime().atZone(zone).toOffsetDateTime(),
+                slot.getAvailableCapacity()
+        );
     }
 }

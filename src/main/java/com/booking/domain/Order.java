@@ -13,16 +13,24 @@ public class Order {
     private final Long timeSlotId;
     private final List<OrderItem> items;
     private final String comment;
-    private OrderStatus status;
+    private final OrderStatus status;
     private final Instant createdAt;
 
     public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment, Instant createdAt) {
+        if (id == null) {
+            throw new ValidationException("Идентификатор заказа не может быть null");
+        }
+        if (clientId == null) {
+            throw new ValidationException("Идентификатор клиента не может быть null");
+        }
+        if (timeSlotId == null) {
+            throw new ValidationException("Идентификатор временного слота не может быть null");
+        }
         if (items == null || items.isEmpty()) {
             throw new ValidationException("Заказ не может быть пустым: " + (items == null ? "null" : "пустой список"));
         }
         if (comment != null && comment.length() > 200) {
-            throw new ValidationException("Комментарий не должен превышать 200 символов. " +
-                    "Передано символов: " + comment.length());
+            throw new ValidationException("Комментарий не должен превышать 200 символов. " + "Передано символов: " + comment.length());
         }
         if (createdAt == null) {
             throw new ValidationException("Время создания заказа не может быть null");
@@ -45,11 +53,31 @@ public class Order {
         return items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public String getComment() { return comment; }
-    public Long getId() { return id; }
-    public Long getClientId() { return clientId; }
-    public Long getTimeSlotId() { return timeSlotId; }
-    public List<OrderItem> getItems() { return items; }
-    public OrderStatus getStatus() { return status; }
-    public Instant getCreatedAt() { return createdAt; }
+    public String getComment() {
+        return comment;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getClientId() {
+        return clientId;
+    }
+
+    public Long getTimeSlotId() {
+        return timeSlotId;
+    }
+
+    public List<OrderItem> getItems() {
+        return items;
+    }
+
+    public OrderStatus getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
 }
