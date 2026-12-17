@@ -36,7 +36,11 @@ public class TimeSlot {
     }
 
     public void reserve(int itemsCount) {
-        if (reserved + itemsCount > capacity) {
+        if (itemsCount <= 0) {
+            throw new ValidationException(
+                    "Количество резервируемых мест должно быть больше 0. Передано: " + itemsCount);
+        }
+        if (itemsCount > getAvailableCapacity()) {
             throw new ConflictException("Недостаточно мест в слоте с id = " + id + ". Запрошено мест: "
                     + itemsCount + ", доступно мест: " + getAvailableCapacity());
         }

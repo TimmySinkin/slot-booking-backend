@@ -82,8 +82,8 @@ class  OrderServiceTest {
 
         assertEquals("Без лука", savedOrder.getComment());
         assertEquals(0, new BigDecimal("790.00").compareTo(savedOrder.getTotalPrice()));
-        assertEquals(0, new BigDecimal("250.00").compareTo(savedOrder.getItems().get(0).getPriceSnapshot()));
-        assertEquals(0, new BigDecimal("290.00").compareTo(savedOrder.getItems().get(1).getPriceSnapshot()));
+        assertEquals(0, new BigDecimal("250.00").compareTo(savedOrder.getItems().get(0).priceSnapshot()));
+        assertEquals(0, new BigDecimal("290.00").compareTo(savedOrder.getItems().get(1).priceSnapshot()));
     }
 
     @Test

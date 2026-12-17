@@ -39,7 +39,7 @@ public class Order {
 
     public int getTotalMainDishesCount() {
         return items.stream()
-                .mapToInt(OrderItem::getQuantity)
+                .mapToInt(OrderItem::quantity)
                 .sum();
     }
 

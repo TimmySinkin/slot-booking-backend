@@ -1,10 +1,12 @@
 package com.booking.domain;
 
+import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.ValidationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDateTime;
 import java.util.stream.Stream;
@@ -37,7 +39,7 @@ public class TimeSlotTest {
 
 
                 // Стык границ
-                Arguments.of("Стык в плотную", at(10, 0 ), at(11,0),
+                Arguments.of("Стык вплотную", at(10, 0 ), at(11,0),
                         at(11,0), at(12, 0), false),
                 Arguments.of("Обратный стык", at(11, 0), at(12,0),
                         at(10,0), at(11,0), false),
@@ -98,6 +100,53 @@ public class TimeSlotTest {
 
         // when & then
         assertThrows(ValidationException.class, () -> slot.overlaps(null));
+    }
+
+    @Test
+    void reserve_whenItemsCountIsIntegerMaxValue_throwsConflictException() {
+        // given
+        TimeSlot slot = new TimeSlot(1L, 10L,
+                LocalDateTime.of(2026, 12, 17, 12, 0),
+                LocalDateTime.of(2026, 12, 17, 13, 0), 5);
+        slot.reserve(1);
+
+        // when & then
+        assertThrows(ConflictException.class, () -> slot.reserve(Integer.MAX_VALUE));
+        assertEquals(4,slot.getAvailableCapacity());
+    }
+
+    @Test
+    void reserve_whenItemsCountEqualsAvailableCapacity_reservesAllAvailableCapacity() {
+        TimeSlot slot = createTimeSlot(5);
+        slot.reserve(1);
+        slot.reserve(4);
+
+        assertEquals(0, slot.getAvailableCapacity());
+    }
+
+    @Test
+    void reserve_whenItemsCountExceedsAvailableCapacity_throwsConflictException() {
+        TimeSlot slot = createTimeSlot(5);
+        slot.reserve(1);
+
+        assertThrows(ConflictException.class, () -> slot.reserve(5));
+
+        assertEquals(4,slot.getAvailableCapacity());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, -1})
+    void reserve_whenItemsCountIsNotPositive_throwsValidationException(int itemsCount) {
+        TimeSlot slot = createTimeSlot(5);
+
+        assertThrows(ValidationException.class, () -> slot.reserve(itemsCount));
+
+        assertEquals(5,slot.getAvailableCapacity());
+    }
+
+    private TimeSlot createTimeSlot(int capacity) {
+        return  new TimeSlot(1L,10L, LocalDateTime.of(2026, 12,17,12,0),
+                LocalDateTime.of(2026, 12,17,13,0), capacity);
     }
 
     private static LocalDateTime at(int hour, int minute) {
