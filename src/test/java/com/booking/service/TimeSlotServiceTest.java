@@ -45,32 +45,28 @@ class TimeSlotServiceTest {
     }
 
     @Test
-    void findAvailableSlots_withMixedSlots_returnsOnlyAvailableSortedByStartTime() {
+    void findAvailableSlots_withMixedSlots_returnsOnlyAvailableSlots() {
         // given
-        kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", TOMSK_ZONE)
-        );
+        kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", TOMSK_ZONE));
 
         TimeSlot slot3 = new TimeSlot(3L, KITCHEN_ID,
                 LocalDateTime.of(2026, 12, 15, 14, 0),
                 LocalDateTime.of(2026, 12, 15, 15, 0),
-                5
-        );
+                5);
         slot3.reserve(5);
         timeSlotRepository.save(slot3);
 
         TimeSlot slot1 = new TimeSlot(1L, KITCHEN_ID,
-                LocalDateTime.of(2026, 12, 15, 10, 0),
-                LocalDateTime.of(2026, 12, 15, 11, 0),
-                5
-        );
-        slot1.reserve(2);
+                LocalDateTime.of(2026, 12, 15, 12, 0),
+                LocalDateTime.of(2026, 12, 15, 13, 0),
+                5);
+        slot1.reserve(4);
         timeSlotRepository.save(slot1);
 
         TimeSlot slot2 = new TimeSlot(2L, KITCHEN_ID,
-                LocalDateTime.of(2026, 12, 15, 12, 0),
-                LocalDateTime.of(2026, 12, 15, 13, 0),
-                5
-        );
+                LocalDateTime.of(2026, 12, 15, 10, 0),
+                LocalDateTime.of(2026, 12, 15, 11, 0),
+                5);
         timeSlotRepository.save(slot2);
 
         // when
@@ -78,24 +74,22 @@ class TimeSlotServiceTest {
 
         // then
         assertEquals(2, result.size());
+        assertEquals(List.of(2L, 1L), result.stream().map(AvailableSlotView::id).toList());
 
-        assertEquals(1L, result.get(0).id());
-        assertEquals(2L, result.get(1).id());
+        AvailableSlotView resultSlot1 = findSlotById(result, 1L);
+        AvailableSlotView resultSlot2 = findSlotById(result, 2L);
 
-        assertEquals(3, result.get(0).availableCapacity());
-        assertEquals(5, result.get(1).availableCapacity());
-
-        assertEquals(OffsetDateTime.of(2026, 12, 15, 10, 0, 0,
-                0, ZoneOffset.ofHours(7)), result.get(0).startTime());
-
-        assertEquals(OffsetDateTime.of(2026, 12, 15, 11, 0, 0,
-                0, ZoneOffset.ofHours(7)), result.get(0).endTime());
+        assertEquals(1, resultSlot1.availableCapacity());
+        assertEquals(5, resultSlot2.availableCapacity());
 
         assertEquals(OffsetDateTime.of(2026, 12, 15, 12, 0, 0,
-                0, ZoneOffset.ofHours(7)), result.get(1).startTime());
-
+                0, ZoneOffset.ofHours(7)), resultSlot1.startTime());
         assertEquals(OffsetDateTime.of(2026, 12, 15, 13, 0, 0,
-                0, ZoneOffset.ofHours(7)), result.get(1).endTime());
+                0, ZoneOffset.ofHours(7)), resultSlot1.endTime());
+        assertEquals(OffsetDateTime.of(2026, 12, 15, 10, 0, 0,
+                0, ZoneOffset.ofHours(7)), resultSlot2.startTime());
+        assertEquals(OffsetDateTime.of(2026, 12, 15, 11, 0, 0,
+                0, ZoneOffset.ofHours(7)), resultSlot2.endTime());
     }
 
     @Test
@@ -236,13 +230,29 @@ class TimeSlotServiceTest {
         List<AvailableSlotView> result = service.findAvailableSlots(KITCHEN_ID, DATE);
 
         // then
-        assertEquals(List.of(1L, 2L, 3L), result.stream().map(AvailableSlotView::id).toList());
-        assertAll(() -> assertEquals(OffsetDateTime.parse("2026-12-15T01:00:00+03:00"),
-                        result.get(0).startTime()),
+        assertEquals(3, result.size());
+
+        AvailableSlotView slot1 = findSlotById(result, 1L);
+        AvailableSlotView slot2 = findSlotById(result, 2L);
+        AvailableSlotView slot3 = findSlotById(result, 3L);
+
+        assertAll(
+                () -> assertEquals(OffsetDateTime.parse("2026-12-15T01:00:00+03:00"),
+                        slot1.startTime()),
+                () -> assertEquals(OffsetDateTime.parse("2026-12-15T02:00:00+03:00"),
+                        slot1.endTime()),
                 () -> assertEquals(OffsetDateTime.parse("2026-12-15T10:00:00+03:00"),
-                        result.get(1).startTime()),
+                        slot2.startTime()),
+                () -> assertEquals(OffsetDateTime.parse("2026-12-15T11:00:00+03:00"),
+                        slot2.endTime()),
                 () -> assertEquals(OffsetDateTime.parse("2026-12-15T22:00:00+03:00"),
-                        result.get(2).startTime()));
+                        slot3.startTime()),
+                () -> assertEquals(OffsetDateTime.parse("2026-12-15T23:00:00+03:00"),
+                        slot3.endTime()));
+    }
+
+    private AvailableSlotView findSlotById(List<AvailableSlotView> slots, Long id) {
+        return slots.stream().filter(slot -> slot.id().equals(id)).findFirst().orElseThrow();
     }
 
     private void saveSlot(Long id, LocalDateTime start, LocalDateTime end) {

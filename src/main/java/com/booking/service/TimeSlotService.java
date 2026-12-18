@@ -14,7 +14,6 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 
-
 public class TimeSlotService {
 
     private final KitchenRepository kitchenRepository;
@@ -41,7 +40,7 @@ public class TimeSlotService {
         // 3. Получаем текущее время
         Instant now = Instant.now(clock);
 
-        // 4. Получаем слоты кухни, фильтруем, сортируем и преобразуем
+        // 4. Получаем слоты кухни, фильтруем и преобразуем
         ZoneId zone = kitchen.getTimeZone();
 
         return timeSlotRepository.findByKitchenId(kitchenId).stream()

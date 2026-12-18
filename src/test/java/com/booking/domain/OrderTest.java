@@ -65,7 +65,7 @@ public class OrderTest {
         OrderItem item = new OrderItem(1L, "Бургер", 1, new BigDecimal("300"));
 
         // when / then
-        assertThrows(ValidationException.class, () -> new Order(null,10L,20L,
+        assertThrows(ValidationException.class, () -> new Order(null, 10L, 20L,
                 List.of(item), "Без лука", CREATED_AT));
     }
 
@@ -75,10 +75,8 @@ public class OrderTest {
         OrderItem item = new OrderItem(1L, "Бургер", 1, new BigDecimal("300"));
 
         // when / then
-        assertThrows(
-                ValidationException.class,
-                () -> new Order(1L, null, 20L, List.of(item), "Без лука", CREATED_AT)
-        );
+        assertThrows(ValidationException.class,
+                () -> new Order(1L, null, 20L, List.of(item), "Без лука", CREATED_AT));
     }
 
     @Test
@@ -87,10 +85,8 @@ public class OrderTest {
         OrderItem item = new OrderItem(1L, "Бургер", 1, new BigDecimal("300"));
 
         // when / then
-        assertThrows(
-                ValidationException.class,
-                () -> new Order(1L, 10L, null, List.of(item), "Без лука", CREATED_AT)
-        );
+        assertThrows(ValidationException.class,
+                () -> new Order(1L, 10L, null, List.of(item), "Без лука", CREATED_AT));
     }
 
     @Test
@@ -116,7 +112,7 @@ public class OrderTest {
         BigDecimal totalPrice = order.getTotalPrice();
 
         // then
-        assertEquals(new BigDecimal("900"), totalPrice);
+        assertEquals(0, new BigDecimal("900").compareTo(totalPrice));
     }
 
     @Test

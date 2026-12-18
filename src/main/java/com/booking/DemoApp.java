@@ -10,7 +10,9 @@ import com.booking.domain.exception.ValidationException;
 import com.booking.infrastructure.InMemoryKitchenRepository;
 import com.booking.infrastructure.InMemoryOrderRepository;
 import com.booking.infrastructure.InMemoryTimeSlotRepository;
+import com.booking.service.AvailableSlotView;
 import com.booking.service.OrderService;
+import com.booking.service.TimeSlotService;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -20,10 +22,6 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class DemoApp {
-    private static void printHeader(String title) {
-        System.out.println("\n=== " + title + " ===");
-    }
-
     private static final DateTimeFormatter DATE_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm");
 
@@ -38,6 +36,7 @@ public class DemoApp {
         Kitchen kitchen = new Kitchen(1L, "Шаурма №1", ZoneId.of("Asia/Tomsk"));
         kitchenRepository.save(kitchen);
         OrderService orderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository, clock);
+        TimeSlotService timeSlotService = new TimeSlotService(kitchenRepository, timeSlotRepository, clock);
 
         // 2. Создаём временные слоты
         LocalDateTime now = LocalDateTime.now(clock.withZone(kitchen.getTimeZone()));
@@ -47,6 +46,17 @@ public class DemoApp {
 
         timeSlotRepository.save(futureSlot);
         timeSlotRepository.save(startedSlot);
+
+        // Сценарий 0: поиск свободных слотов
+        printHeader("Сценарий 0: поиск свободных слотов на дату");
+
+        List<AvailableSlotView> availableSlotViews = timeSlotService.findAvailableSlots(
+                kitchen.getId(), now.toLocalDate());
+
+        for (AvailableSlotView slot : availableSlotViews) {
+            System.out.println("Id: " + slot.id() + " время: " + slot.startTime()+" - " + slot.endTime()
+                    + ", свободных мест: " + slot.availableCapacity());
+        }
 
         // 3. Создаём позиции заказа
         List<OrderItem> items = List.of(new OrderItem(
@@ -117,5 +127,8 @@ public class DemoApp {
                 System.out.println("Причина: " + e.getMessage());
             }
         }
+    }
+    private static void printHeader(String title) {
+        System.out.println("\n=== " + title + " ===");
     }
 }
