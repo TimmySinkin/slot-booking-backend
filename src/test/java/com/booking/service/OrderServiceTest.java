@@ -239,6 +239,7 @@ class OrderServiceTest {
                 LocalDateTime.of(2026, 12, 8, 11, 0), SLOT_CAPACITY);
         timeSlotRepository.save(moscowSlot);
 
+        // Часы в зоне Asia/Tomsk (12:00), но кухня в Europe/Moscow (8:00) - зона часов не должна влиять
         Clock tomskClock = Clock.fixed(Instant.parse("2026-12-08T05:00:00Z"), ZoneId.of("Asia/Tomsk"));
 
         OrderService moscowOrderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository,

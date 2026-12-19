@@ -51,11 +51,15 @@ public class DemoApp {
         printHeader("Сценарий 0: поиск свободных слотов на дату");
 
         List<AvailableSlotView> availableSlotViews = timeSlotService.findAvailableSlots(
-                kitchen.getId(), now.toLocalDate());
+                kitchen.getId(), futureSlot.getStartTime().toLocalDate());
 
-        for (AvailableSlotView slot : availableSlotViews) {
-            System.out.println("Id: " + slot.id() + " время: " + slot.startTime()+" - " + slot.endTime()
-                    + ", свободных мест: " + slot.availableCapacity());
+        if (availableSlotViews.isEmpty()) {
+            System.out.println("Слотов нет");
+        } else {
+            for (AvailableSlotView slot : availableSlotViews) {
+                System.out.println("Id: " + slot.id() + " время: " + slot.startTime() + " - " + slot.endTime()
+                        + ", свободных мест: " + slot.availableCapacity());
+            }
         }
 
         // 3. Создаём позиции заказа

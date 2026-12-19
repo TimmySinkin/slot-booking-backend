@@ -45,7 +45,7 @@ class TimeSlotServiceTest {
     }
 
     @Test
-    void findAvailableSlots_withMixedSlots_returnsOnlyAvailableSlots() {
+    void findAvailableSlots_withMixedSlots_returnsOnlyAvailableSortedByStartTime() {
         // given
         kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", TOMSK_ZONE));
 
@@ -192,7 +192,7 @@ class TimeSlotServiceTest {
 
     private static Stream<Arguments> slotCases() {
         return Stream.of(
-                Arguments.of("Слот с 00:00 до 01:00 15-го - числа входит", atDay(15, 0, 0),
+                Arguments.of("Слот с 00:00 до 01:00 15-го числа входит", atDay(15, 0, 0),
                         atDay(15, 1, 0), true),
                 Arguments.of("Слот с 00:00 до 01:00 16-го - не входит", atDay(16, 0, 0),
                         atDay(16, 1, 0), false),
@@ -204,7 +204,7 @@ class TimeSlotServiceTest {
     }
 
     @Test
-    void findAvailableSlots_whenRequestedIsInThePast_returnsEmptyList() {
+    void findAvailableSlots_whenRequestedDateIsInThePast_returnsEmptyList() {
         // given
         kitchenRepository.save(new Kitchen(KITCHEN_ID, "Шаурма №1", TOMSK_ZONE));
         saveSlot(1L, atDay(14, 10, 0), atDay(14, 11, 0));
