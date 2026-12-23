@@ -81,8 +81,9 @@ public class OrderService {
         if (items == null || items.isEmpty()) {
             throw new ValidationException("Заказ не может быть пустым");
         }
-        if (comment != null && comment.length() > Order.MAX_COMMENT_LENGTH){
-            throw new ValidationException("Комментарий не должен превышать "+ Order.MAX_COMMENT_LENGTH + " символов. Передано: " + comment.length());
+        if (comment != null && comment.length() > Order.MAX_COMMENT_LENGTH) {
+            throw new ValidationException("Комментарий не должен превышать "+ Order.MAX_COMMENT_LENGTH +
+                    " символов. Передано: " + comment.length());
         }
         for (OrderItemInput input : items) {
             if (input == null) {
