@@ -15,6 +15,7 @@ public class Order {
     private final String comment;
     private final OrderStatus status;
     private final Instant createdAt;
+    public static final int MAX_COMMENT_LENGTH = 200;
 
     public Order(Long id, Long clientId, Long timeSlotId, List<OrderItem> items, String comment, Instant createdAt) {
         if (id == null) {
@@ -29,8 +30,8 @@ public class Order {
         if (items == null || items.isEmpty()) {
             throw new ValidationException("Заказ не может быть пустым: " + (items == null ? "null" : "пустой список"));
         }
-        if (comment != null && comment.length() > 200) {
-            throw new ValidationException("Комментарий не должен превышать 200 символов. " + "Передано символов: " + comment.length());
+        if (comment != null && comment.length() > MAX_COMMENT_LENGTH) {
+            throw new ValidationException("Комментарий не должен превышать 200 символов. " + MAX_COMMENT_LENGTH + " символов. Передано символов: " + comment.length());
         }
         if (createdAt == null) {
             throw new ValidationException("Время создания заказа не может быть null");
@@ -45,8 +46,8 @@ public class Order {
         this.createdAt = createdAt;
     }
 
-    public int getTotalMainDishesCount() {
-        return items.stream().mapToInt(OrderItem::quantity).sum();
+    public long getTotalMainDishesCount() {
+        return items.stream().mapToLong(OrderItem::quantity).sum();
     }
 
     public BigDecimal getTotalPrice() {

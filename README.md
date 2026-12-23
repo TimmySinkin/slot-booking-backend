@@ -115,9 +115,8 @@ stateDiagram-v2
 **Сделано (неделя 2)**
 - [x] Поиск свободных слотов по кухне и дате (`TimeSlotService.findAvailableSlots`): день по часовому поясу кухни, только ещё не начавшиеся слоты со свободными местами, по порядку времени, без Spring
 - [x] Проверка пересечений интервалов слотов (`TimeSlot.overlaps`, стыковка разрешена), границы дня, переход через полночь, часовые пояса и параметризованные тесты
-- [x] Неизменяемость и типы времени: `record` (`OrderItem`, `AvailableSlotView`), защитные копии списков и `null`-проверки в конструкторах, единое правило `TimeSlot.hasStarted` с зоной кухни, `Instant` в `Order.createdAt` и [ADR-0005](docs/adr/ADR-0005.md)
+- [x] Неизменяемость и типы времени: `record` (`OrderItem`, `AvailableSlotView`), защитные копии списков и `null`-проверки в конструкторах, единое правило `TimeSlot.hasStarted` с зоной кухни, `Instant` в `Order.createdAt` и [ADR-0005](docs/adr/0005-time-handing.md)
 - [x] Поиск свободных слотов добавлен в `DemoApp`; всего **63 зелёных теста** (`mvn verify`)
-- [x] Ретро недели: `docs/notes/week-02-retro.md`
 
 **Ближайшее (неделя 3)**
 - [x] Таблица API в README (пн): контракт `GET /slots`, `POST /orders`, `GET /orders/{id}`

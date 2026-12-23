@@ -1,16 +1,15 @@
 package com.booking;
 
-import com.booking.domain.Kitchen;
-import com.booking.domain.Order;
-import com.booking.domain.OrderItem;
-import com.booking.domain.TimeSlot;
+import com.booking.domain.*;
 import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
+import com.booking.infrastructure.InMemoryDishRepository;
 import com.booking.infrastructure.InMemoryKitchenRepository;
 import com.booking.infrastructure.InMemoryOrderRepository;
 import com.booking.infrastructure.InMemoryTimeSlotRepository;
 import com.booking.service.AvailableSlotView;
+import com.booking.service.OrderItemInput;
 import com.booking.service.OrderService;
 import com.booking.service.TimeSlotService;
 
@@ -32,13 +31,20 @@ public class DemoApp {
         InMemoryTimeSlotRepository timeSlotRepository = new InMemoryTimeSlotRepository();
         InMemoryOrderRepository orderRepository = new InMemoryOrderRepository();
         InMemoryKitchenRepository kitchenRepository = new InMemoryKitchenRepository();
+        InMemoryDishRepository dishRepository = new InMemoryDishRepository();
 
+        // 2. Создание кухни и её сохранение
         Kitchen kitchen = new Kitchen(1L, "Шаурма №1", ZoneId.of("Asia/Tomsk"));
         kitchenRepository.save(kitchen);
-        OrderService orderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository, clock);
+
+        // 3. Добавляем блюдо в каталог
+        dishRepository.save(new Dish(1L, "Шаурма классическая", new BigDecimal("250.00")));
+
+        // 4. Создаём сервисы
+        OrderService orderService = new OrderService(kitchenRepository, timeSlotRepository, orderRepository,dishRepository, clock);
         TimeSlotService timeSlotService = new TimeSlotService(kitchenRepository, timeSlotRepository, clock);
 
-        // 2. Создаём временные слоты
+        // 5. Создаём временные слоты
         LocalDateTime now = LocalDateTime.now(clock.withZone(kitchen.getTimeZone()));
 
         TimeSlot futureSlot = new TimeSlot(1L, 1L, now.plusMinutes(30), now.plusMinutes(90), 3);
@@ -62,14 +68,14 @@ public class DemoApp {
             }
         }
 
-        // 3. Создаём позиции заказа
-        List<OrderItem> items = List.of(new OrderItem(
-                1L, "Шаурма классическая", 2, new BigDecimal("250.00")));
+        // 6. Создаём входные данные позиции заказа
+        List<OrderItemInput> items = List.of(new OrderItemInput(
+                1L, 2));
 
         // Сценарий 1: успешное оформление заказа
         printHeader("Сценарий 1: успешное оформление заказа");
 
-        Order order = orderService.createOrder(1L, 100L, 1L, items, "Без лука");
+        Order order = orderService.createOrder(1L, 1L, items, "Без лука");
 
         System.out.println("Заказ принят!");
         System.out.println("ID заказа: " + order.getId());
@@ -85,22 +91,22 @@ public class DemoApp {
 
         // Сценарий 2: недостаточно мест
         runNegativeScenario("Сценарий 2: отказ из-за нехватки мест", () -> orderService.createOrder(
-                        2L, 101L, 1L, items, "Ещё две шаурмы"),
+                        2L, 1L, items, "Ещё две шаурмы"),
                 ConflictException.class);
 
         // Сценарий 3: слот уже начался
         runNegativeScenario("Сценарий 3: слот уже начался", () -> orderService.createOrder(
-                        3L, 102L, 2L, items, "Заказ после начала слота"),
+                        3L, 2L, items, "Заказ после начала слота"),
                 ConflictException.class);
 
         // Сценарий 4: пустой заказ
         runNegativeScenario("Сценарий 4: попытка создать пустой заказ", () -> orderService.createOrder(
-                        4L, 103L, 1L, List.of(), "Пустой заказ"),
+                        4L, 1L, List.of(), "Пустой заказ"),
                 ValidationException.class);
 
         // Сценарий 5: слот не найден
         runNegativeScenario("Сценарий 5: слот не найден", () -> orderService.createOrder(
-                        5L, 104L, 999L, items, "Заказ на несуществующий слот"),
+                        5L, 104L, items, "Заказ на несуществующий слот"),
                 NotFoundException.class);
     }
 

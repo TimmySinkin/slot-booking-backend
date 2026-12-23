@@ -54,16 +54,15 @@ public class TimeSlot {
         return startTime.isBefore(other.endTime) && other.startTime.isBefore(endTime);
     }
 
-    public void reserve(int itemsCount) {
+    public void reserve(long itemsCount) {
         if (itemsCount <= 0) {
-            throw new ValidationException(
-                    "Количество резервируемых мест должно быть больше 0. Передано: " + itemsCount);
+            throw new ValidationException("Количество резервируемых мест должно быть больше 0. Передано: " + itemsCount);
         }
-        if (itemsCount > getAvailableCapacity()) {
-            throw new ConflictException("Недостаточно мест в слоте с id = " + id + ". Запрошено мест: "
-                    + itemsCount + ", доступно мест: " + getAvailableCapacity());
+        if (itemsCount > capacity - reserved) {throw new ConflictException("Недостаточно мест в слоте с id = " + id +
+                ". Запрошено мест: " + itemsCount + ", доступно мест: " + (capacity - reserved));
         }
-        this.reserved += itemsCount;
+        // itemsCount уже проверен: не больше свободной вместимости (int), приведение безопасно
+        reserved += (int)itemsCount;
     }
 
     public int getAvailableCapacity() {

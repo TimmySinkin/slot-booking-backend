@@ -242,4 +242,14 @@ public class TimeSlotTest {
     private static LocalDateTime atDay(int day, int hour, int minute) {
         return LocalDateTime.of(2026, 12, day, hour, minute);
     }
+
+    @Test
+    void reserve_whenItemsCountExceedIntegerMaxValue_throwsConflictException() {
+        // given
+        TimeSlot slot = createTimeSlot(5);
+
+        // when + then
+        assertThrows(ConflictException.class, () -> slot.reserve(Integer.MAX_VALUE+1L));
+        assertEquals(5, slot.getAvailableCapacity());
+    }
 }

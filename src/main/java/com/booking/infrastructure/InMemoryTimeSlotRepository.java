@@ -2,12 +2,14 @@ package com.booking.infrastructure;
 
 import com.booking.domain.TimeSlot;
 import com.booking.domain.repository.TimeSlotRepository;
+import org.springframework.stereotype.Repository;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+@Repository
 public class InMemoryTimeSlotRepository implements TimeSlotRepository {
     private final Map<Long, TimeSlot> slots = new HashMap<>();
 

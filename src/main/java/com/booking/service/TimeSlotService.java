@@ -6,6 +6,7 @@ import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
 import com.booking.domain.repository.KitchenRepository;
 import com.booking.domain.repository.TimeSlotRepository;
+import org.springframework.stereotype.Service;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -14,6 +15,7 @@ import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.List;
 
+@Service
 public class TimeSlotService {
 
     private final KitchenRepository kitchenRepository;

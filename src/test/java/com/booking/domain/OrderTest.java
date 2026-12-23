@@ -119,15 +119,16 @@ public class OrderTest {
     void getTotalMainDishesCount_calculatesTotalQuantity() {
         // given
         List<OrderItem> items = List.of(
-                new OrderItem(1L, "Бургер", 2, new BigDecimal("300")),
-                new OrderItem(2L, "Картофель", 3, new BigDecimal("100"))
+                new OrderItem(1L, "Бургер", Integer.MAX_VALUE, new BigDecimal("300")),
+                new OrderItem(2L, "Картофель", Integer.MAX_VALUE, new BigDecimal("100")),
+                new OrderItem(3L, "Напиток", 3, new BigDecimal("200"))
         );
         Order order = new Order(1L, 10L, 20L, items, null, CREATED_AT);
 
         // when
-        int totalCount = order.getTotalMainDishesCount();
+        long totalCount = order.getTotalMainDishesCount();
 
         // then
-        assertEquals(5, totalCount);
+        assertEquals(4294967297L, totalCount);
     }
 }
