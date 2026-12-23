@@ -101,12 +101,12 @@ public class DemoApp {
 
         // Сценарий 4: пустой заказ
         runNegativeScenario("Сценарий 4: попытка создать пустой заказ", () -> orderService.createOrder(
-                        4L, 1L, List.of(), "Пустой заказ"),
+                        4L, 103L, List.of(), "Пустой заказ"),
                 ValidationException.class);
 
         // Сценарий 5: слот не найден
         runNegativeScenario("Сценарий 5: слот не найден", () -> orderService.createOrder(
-                        5L, 104L, items, "Заказ на несуществующий слот"),
+                        5L, 999L, items, "Заказ на несуществующий слот"),
                 NotFoundException.class);
     }
 

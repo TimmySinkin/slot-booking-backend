@@ -13,7 +13,7 @@ import java.util.concurrent.atomic.AtomicLong;
 @Repository
 public class InMemoryOrderRepository implements OrderRepository {
     private final Map<Long, Order> orders = new HashMap<>();
-    private static final AtomicLong lastId = new AtomicLong(0);
+    private final AtomicLong lastId = new AtomicLong(0);
 
     @Override
     public Order save(Order order) {

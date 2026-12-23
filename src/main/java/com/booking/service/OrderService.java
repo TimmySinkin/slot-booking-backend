@@ -73,7 +73,7 @@ public class OrderService {
     }
     private void validateRequest(Long clientId, Long timeSlotId, List<OrderItemInput> items, String comment) {
         if (clientId == null) {
-            throw new ValidationException("Идентификатор заказа не может быть null");
+            throw new ValidationException("Идентификатор клиента не может быть null");
         }
         if (timeSlotId == null) {
             throw new ValidationException("Идентификатор временного слота не может быть null");
@@ -82,7 +82,7 @@ public class OrderService {
             throw new ValidationException("Заказ не может быть пустым");
         }
         if (comment != null && comment.length() > Order.MAX_COMMENT_LENGTH){
-            throw new ValidationException("Комментарий не должен превышать "+ Order.MAX_COMMENT_LENGTH + " символов");
+            throw new ValidationException("Комментарий не должен превышать "+ Order.MAX_COMMENT_LENGTH + " символов. Передано: " + comment.length());
         }
         for (OrderItemInput input : items) {
             if (input == null) {

@@ -29,4 +29,16 @@ public class InMemoryOrderRepositoryTest {
         // then
         assertEquals(0, count);
     }
+
+    @Test
+    void nextId_eachRepositoryStartFromOne() {
+        InMemoryOrderRepository repository1 = new InMemoryOrderRepository();
+        InMemoryOrderRepository repository2 = new InMemoryOrderRepository();
+
+        assertEquals(1L, repository1.nextId());
+        assertEquals(1L, repository2.nextId());
+        assertEquals(2L, repository1.nextId());
+        assertEquals(2L, repository2.nextId());
+
+    }
 }
