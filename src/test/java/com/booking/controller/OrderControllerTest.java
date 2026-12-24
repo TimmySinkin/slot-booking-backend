@@ -3,16 +3,22 @@ package com.booking.controller;
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
 import com.booking.service.OrderService;
+import jakarta.validation.Valid;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -53,5 +59,42 @@ class OrderControllerTest {
                 """))
         .andExpect(status().isCreated()).andExpect(header().string("Location", "/api/v1/orders/42")).
                 andExpect(jsonPath("$.id").value(42));
+    }
+
+    @ParameterizedTest(name = "{index}: {0}")
+    @MethodSource("invalidOrderRequest")
+    void createOrder_whenRequestIdInvalid_returns400(String scenario, String requestBody) throws Exception {
+        mockMvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON).content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    static Stream<Arguments> invalidOrderRequest() {
+        return Stream.of(
+                Arguments.of("empty body", "{}"),
+                Arguments.of("empty items",
+                        """
+                         {"clientId":1, "timeSlotId":2, "items":[], "comment": "Test"}
+                        """),
+                Arguments.of("null item",
+                        """
+                         {"clientId":1, "timeSlotId":2, "items":[null], "comment": "Test"}
+                        """),
+                Arguments.of("zero quantity",
+                        """
+                         {"clientId":1, "timeSlotId":2, "items":[{"dishId":1, "quantity":0}], "comment": "Test"}
+                        """),
+                Arguments.of("missing clientId",
+                        """
+                         {"timeSlotId":2, "items":[{"dishId":1, "quantity":1}], "comment": "Test"}
+                        """),
+                Arguments.of("missing timeSlotId",
+                        """
+                         {"clientId":1, "items":[{"dishId":1, "quantity":1}], "comment": "Test"}
+                        """),
+                Arguments.of("missing dishId",
+                        """
+                         {"clientId":1,"timeSlotId":2, "items":[{"quantity":1}], "comment": "Test"}
+                        """)
+        );
     }
 }
