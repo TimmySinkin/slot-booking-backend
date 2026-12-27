@@ -6,7 +6,6 @@ import com.booking.domain.exception.ConflictException;
 import com.booking.domain.exception.NotFoundException;
 import com.booking.domain.exception.ValidationException;
 import com.booking.service.OrderService;
-import jakarta.validation.Valid;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
@@ -16,7 +15,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -66,9 +64,12 @@ class OrderControllerTest {
 
     @ParameterizedTest(name = "{index}: {0}")
     @MethodSource("invalidOrderRequest")
-    void createOrder_whenRequestIdInvalid_returns400(String scenario, String requestBody) throws Exception {
+    void createOrder_whenRequestIsInvalid_returns400(String scenario, String requestBody) throws Exception {
         mockMvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON).content(requestBody))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest()).andExpect(content()
+                        .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400));
+        verifyNoInteractions(orderService);
     }
 
     static Stream<Arguments> invalidOrderRequest() {
@@ -97,8 +98,18 @@ class OrderControllerTest {
                 Arguments.of("missing dishId",
                         """
                          {"clientId":1,"timeSlotId":2, "items":[{"quantity":1}], "comment": "Test"}
-                        """)
+                        """),
+                Arguments.of("malformed json", "{")
         );
+    }
+
+    @Test
+    void createOrder_whenContentTypeUnsupported_returns415() throws Exception {
+        mockMvc.perform(post("/api/v1/orders").contentType(MediaType.TEXT_PLAIN).content("plain text"))
+                .andExpect(status().isUnsupportedMediaType()).andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(415));
+        verifyNoInteractions(orderService);
     }
 
     @ParameterizedTest(name = "{index}: {0}")
