@@ -2,6 +2,9 @@ package com.booking.controller;
 
 import com.booking.domain.Order;
 import com.booking.domain.OrderItem;
+import com.booking.domain.exception.ConflictException;
+import com.booking.domain.exception.NotFoundException;
+import com.booking.domain.exception.ValidationException;
 import com.booking.service.OrderService;
 import jakarta.validation.Valid;
 import org.junit.jupiter.api.Test;
@@ -95,6 +98,30 @@ class OrderControllerTest {
                         """
                          {"clientId":1,"timeSlotId":2, "items":[{"quantity":1}], "comment": "Test"}
                         """)
+        );
+    }
+
+    @ParameterizedTest(name = "{index}: {0}")
+    @MethodSource("serviceExceptions")
+    void createOrder_whenServiceThrowsException_returnsProblemDetail(
+            RuntimeException exception, int expectedStatus, String expectedDetail) throws Exception {
+        when(orderService.createOrder(eq(10L), eq(5L), anyList(), eq("Без лука")))
+                .thenThrow(exception);
+
+        mockMvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                         {"clientId": 10,"timeSlotId": 5,"items": [{"dishId": 1, "quantity": 2}],"comment": "Без лука"}
+                         """))
+                .andExpect(status().is(expectedStatus)).andExpect(content().contentTypeCompatibleWith(
+                        MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(expectedStatus))
+                .andExpect(jsonPath("$.detail").value(expectedDetail));
+    }
+    static Stream<Arguments> serviceExceptions() {
+        return Stream.of(
+                Arguments.of(new ValidationException("Invalid order"), 400, "Invalid order"),
+                Arguments.of(new NotFoundException("Order not found"), 404, "Order not found"),
+                Arguments.of(new ConflictException("Order conflict"), 409, "Order conflict")
         );
     }
 }

@@ -5,6 +5,7 @@ import com.booking.dto.CreateOrderRequest;
 import com.booking.dto.OrderResponse;
 import com.booking.service.OrderItemInput;
 import com.booking.service.OrderService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,7 +26,7 @@ public class OrderController {
 
     @PostMapping
     public ResponseEntity<OrderResponse> createOrder(
-            @RequestBody CreateOrderRequest request) {
+           @Valid @RequestBody CreateOrderRequest request) {
         List<OrderItemInput> items = request.items().stream().map(item -> new OrderItemInput(item.dishId(),
                 item.quantity())).toList();
         Order order = orderService.createOrder(request.clientId(), request.timeSlotId(), items, request.comment());
