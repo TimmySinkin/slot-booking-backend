@@ -321,7 +321,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void getOrder_whenOrderExists_returnsSameOrder() {
+    void getOrder_whenOrderExist_returnsSameOrder() {
         // given
         createSlot();
         Order firstOrder = orderService.createOrder(CLIENT_ID, SLOT_ID,
@@ -343,7 +343,7 @@ class OrderServiceTest {
     }
 
     @Test
-    void getOrder_whenOrderDoesNotExists_throwsNotFoundException() {
+    void getOrder_whenOrderDoesNotExist_throwsNotFoundException() {
         // given
         Long unknownId = 99999999999L;
 

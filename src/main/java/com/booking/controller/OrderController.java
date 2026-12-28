@@ -31,6 +31,6 @@ public class OrderController {
                 item.quantity())).toList();
         Order order = orderService.createOrder(request.clientId(), request.timeSlotId(), items, request.comment());
         URI location = URI.create("/api/v1/orders/" + order.getId());
-        return ResponseEntity.created(location).body(new OrderResponse(order.getId()));
+        return ResponseEntity.created(location).body(OrderResponse.from(order));
     }
 }
