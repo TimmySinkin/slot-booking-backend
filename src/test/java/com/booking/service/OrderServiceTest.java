@@ -320,6 +320,40 @@ class OrderServiceTest {
         assertEquals(0, new BigDecimal("1000.00").compareTo(item.getTotalPrice()));
     }
 
+    @Test
+    void getOrder_whenOrderExists_returnsSameOrder() {
+        // given
+        createSlot();
+        Order firstOrder = orderService.createOrder(CLIENT_ID, SLOT_ID,
+                List.of(new OrderItemInput(CLASSIC_DISH_ID, 1)), "Первый заказ");
+        Order secondOrder = orderService.createOrder(CLIENT_ID, SLOT_ID,
+                List.of(new OrderItemInput(CLASSIC_DISH_ID, 2)), "Второй заказ");
+
+        // when
+        Order foundOrder = orderService.getOrder(secondOrder.getId());
+
+        // then
+        assertNotNull(foundOrder);
+        assertEquals(secondOrder.getId(), foundOrder.getId());
+        assertEquals(secondOrder.getTimeSlotId(), foundOrder.getTimeSlotId());
+        assertEquals(1, foundOrder.getItems().size());
+        assertEquals(secondOrder.getItems().get(0).dishId(), foundOrder.getItems().get(0).dishId());
+        assertEquals(secondOrder.getItems().get(0).quantity(), foundOrder.getItems().get(0).quantity());
+        assertEquals(secondOrder.getComment(), foundOrder.getComment());
+    }
+
+    @Test
+    void getOrder_whenOrderDoesNotExists_throwsNotFoundException() {
+        // given
+        Long unknownId = 99999999999L;
+
+        // when
+        NotFoundException exception = assertThrows(NotFoundException.class, () -> orderService.getOrder(unknownId));
+
+        // then
+        assertTrue(exception.getMessage().contains(unknownId.toString()));
+    }
+
     private void assertSlotAndOrderUnchanged() {
         TimeSlot unchangedSlot = timeSlotRepository.findById(SLOT_ID).orElseThrow();
         assertEquals(0, unchangedSlot.getReserved());

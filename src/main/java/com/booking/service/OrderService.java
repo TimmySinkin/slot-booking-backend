@@ -71,6 +71,11 @@ public class OrderService {
         timeSlotRepository.save(slot);
         return orderRepository.save(order);
     }
+
+    public Order getOrder(Long id) {
+        return orderRepository.findById(id).orElseThrow(() -> new NotFoundException("Заказ с id = " + id + " не найден"));
+    }
+
     private void validateRequest(Long clientId, Long timeSlotId, List<OrderItemInput> items, String comment) {
         if (clientId == null) {
             throw new ValidationException("Идентификатор клиента не может быть null");
