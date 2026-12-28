@@ -36,11 +36,14 @@ class OrderControllerTest {
     private OrderService orderService;
 
     @Test
-    void createOrder_returns201WithLocationAndOrderId() throws Exception {
+    void createOrder_returns201WithLocationAndFullBody() throws Exception {
         // given
         Order order = new Order(42L, 10L, 5L,
-                List.of(new OrderItem(200L, "Шаурма классическая", 1,
-                        new BigDecimal("250.00"))),"Без лука", Instant.parse("2026-12-08T03:00:00Z"));
+                List.of(new OrderItem(200L, "Шаурма классическая", 2,
+                        new BigDecimal("250.00")),
+                        new OrderItem(300L,"Бургер", 3,
+                        new BigDecimal("180"))),"Без лука",
+                Instant.parse("2026-12-08T03:00:00Z"));
 
         when(orderService.createOrder(eq(10L), eq(5L), anyList(), eq("Без лука"))).thenReturn(order);
 
@@ -58,8 +61,24 @@ class OrderControllerTest {
                 "comment": "Без лука"
                 }
                 """))
-        .andExpect(status().isCreated()).andExpect(header().string("Location", "/api/v1/orders/42")).
-                andExpect(jsonPath("$.id").value(42));
+        .andExpect(status().isCreated()).andExpect(header().string("Location", "/api/v1/orders/42"))
+        .andExpect(jsonPath("$.id").value(42))
+        .andExpect(jsonPath("$.timeSlotId").value(5))
+        .andExpect(jsonPath("$.status").value("ACCEPTED"))
+        .andExpect(jsonPath("$.comment").value("Без лука"))
+        .andExpect(jsonPath("$.createdAt").value("2026-12-08T03:00:00Z"))
+        .andExpect(jsonPath("$.totalPrice").value(1040.00))
+        .andExpect(jsonPath("$.items.length()").value(2))
+
+        .andExpect(jsonPath("$.items[0].dishId").value(200))
+        .andExpect(jsonPath("$.items[0].quantity").value(2))
+        .andExpect(jsonPath("$.items[0].dishName").value("Шаурма классическая"))
+        .andExpect(jsonPath("$.items[0].price").value(250.00))
+
+        .andExpect(jsonPath("$.items[1].dishId").value(300))
+        .andExpect(jsonPath("$.items[1].quantity").value(3))
+        .andExpect(jsonPath("$.items[1].dishName").value("Бургер"))
+        .andExpect(jsonPath("$.items[1].price").value(180.00));
     }
 
     @ParameterizedTest(name = "{index}: {0}")
