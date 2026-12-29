@@ -7,10 +7,7 @@ import com.booking.service.OrderItemInput;
 import com.booking.service.OrderService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
@@ -32,5 +29,10 @@ public class OrderController {
         Order order = orderService.createOrder(request.clientId(), request.timeSlotId(), items, request.comment());
         URI location = URI.create("/api/v1/orders/" + order.getId());
         return ResponseEntity.created(location).body(OrderResponse.from(order));
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<OrderResponse> getOrder(@PathVariable Long id) {
+        Order order = orderService.getOrder(id);
+        return ResponseEntity.ok(OrderResponse.from(order));
     }
 }
