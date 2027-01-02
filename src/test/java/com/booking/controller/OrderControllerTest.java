@@ -94,6 +94,34 @@ class OrderControllerTest {
     }
 
     @Test
+    void createOrder_whenCommentHasMaxLength_returns201() throws Exception {
+        String comment = "x".repeat(Order.MAX_COMMENT_LENGTH);
+        Order order = new Order(42L, 10L,5L,
+                List.of(
+                        new OrderItem(200L, "Шаурма классическая", 2,
+                                new BigDecimal("250.00"))),
+                comment, Instant.parse("2026-12-08T03:00:00Z"));
+
+        when(orderService.createOrder(eq(10L), eq(5L), anyList(), eq(comment))).thenReturn(order);
+        mockMvc.perform(post("/api/v1/orders").contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {
+                            "clientId": 10,
+                            "timeSlotId": 5,
+                            "items": [
+                                {"dishId": 200, "quantity": 2}
+                            ],
+                            "comment": "%s"
+                        }
+                        """.formatted(comment)))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", "/api/v1/orders/42"))
+                .andExpect(jsonPath("$.id").value(42))
+                .andExpect(jsonPath("$.comment").value(comment));
+        verify(orderService).createOrder(eq(10L), eq(5L), anyList(), eq(comment));
+    }
+
+    @Test
     void getOrder_returns200WithFullBody() throws Exception {
         // given
         Order order = sampleOrder();
@@ -180,7 +208,12 @@ class OrderControllerTest {
                         """
                          {"clientId":1,"timeSlotId":2, "items":[{"quantity":1}], "comment": "Test"}
                         """),
-                Arguments.of("malformed json", "{")
+                Arguments.of("malformed json", "{"),
+                Arguments.of("comment exceeds max length",
+                        """
+                        {"clientId":1, "timeSlotId":2, "items":[{"dishId":1, "quantity":1}],
+                         "comment": "%s"}
+                        """.formatted("x".repeat(Order.MAX_COMMENT_LENGTH + 1)))
         );
     }
 
